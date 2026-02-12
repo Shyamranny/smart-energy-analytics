@@ -1,0 +1,63 @@
+# NILM Seq2Point Configuration
+# House 3 — REDD Kaggle Subset
+
+data:
+  raw_path: "data/raw/house3_5devices_train.csv"
+  processed_dir: "data/processed"
+  appliances:
+    - "refrigerator"
+    - "microwave"
+    - "lighting2"
+    - "lighting5"
+    - "lighting4"
+  # Sampling interval in the raw data (seconds)
+  sampling_interval: 18
+  # Maximum gap (seconds) before splitting into segments
+  max_gap_seconds: 120
+
+preprocessing:
+  # Normalization strategy: "zscore" or "minmax"
+  normalization: "zscore"
+  # Clip negative values to zero
+  clip_negative: true
+  # Cap outliers at this percentile
+  outlier_percentile: 99.9
+
+model:
+  window_size: 599
+  # 1D Conv layers
+  conv_filters: [30, 30, 40, 50, 50]
+  conv_kernel_sizes: [10, 8, 6, 5, 5]
+  # Dense layers after convolutions
+  dense_units: [1024]
+  dropout: 0.2
+
+training:
+  batch_size: 128
+  epochs: 100
+  learning_rate: 0.001
+  optimizer: "adam"
+  weight_decay: 0.0001
+  # Learning rate scheduler
+  scheduler: "reduce_on_plateau"
+  scheduler_patience: 5
+  scheduler_factor: 0.5
+  # Early stopping
+  early_stopping_patience: 15
+  # Train/val/test split ratios (temporal)
+  train_ratio: 0.7
+  val_ratio: 0.15
+  test_ratio: 0.15
+  # Reproducibility
+  seed: 42
+  # Number of DataLoader workers
+  num_workers: 0
+
+evaluation:
+  # ON/OFF thresholds for derived metrics
+  on_off_thresholds:
+    refrigerator: 50
+    microwave: 200
+    lighting2: 10
+    lighting5: 10
+    lighting4: 10
